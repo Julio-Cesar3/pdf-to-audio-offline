@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="pt-br">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>PDF → Áudio (Offline)</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+
+  <body>
+    <div class="shell">
+      <header class="topbar">
+        <div>
+          <div class="badge">OFFLINE</div>
+          <h1>PDF → Áudio</h1>
+          <p class="sub">1 MP3 por página. Player embutido. Download imediato.</p>
+        </div>
+      </header>
+
+      <main class="grid">
+        <section class="card">
+          <h2>Converter</h2>
+
+          {% if error %}
+            <div class="alert">{{ error }}</div>
+          {% endif %}
+
+          <form class="form" method="POST" enctype="multipart/form-data">
+            <label class="field">
+              <span>Arquivo PDF</span>
+              <input type="file" name="pdf" accept="application/pdf" required />
+            </label>
+
+            <label class="field">
+              <span>Velocidade da voz (120–240)</span>
+              <input type="number" name="rate" min="120" max="240" value="{{ rate }}" />
+            </label>
+
+            <button class="btn" type="submit">Converter</button>
+
+            <p class="hint">
+              Se o PDF for escaneado (imagem), não há texto para extrair sem OCR.
+            </p>
+          </form>
+        </section>
+
+        <section class="card">
+          <h2>Resultados</h2>
+
+          {% if filename %}
+            <div class="meta">
+              <div><strong>Arquivo:</strong> {{ filename }}</div>
+              {% if duracao is not none %}
+                <div><strong>Tempo:</strong> {{ duracao }}s</div>
+              {% endif %}
+              <div><strong>Áudios:</strong> {{ audios|length }}</div>
+            </div>
+          {% endif %}
+
+          {% if audios and audios|length > 0 %}
+            <div class="list">
+              {% for nome in audios %}
+                <div class="row">
+                  <div class="row-head">
+                    <div class="file">{{ nome }}</div>
+                    <a class="link" href="{{ url_for('servir_audio', nome=nome) }}" download>Baixar</a>
+                  </div>
+
+                  <audio controls preload="none" src="{{ url_for('servir_audio', nome=nome) }}"></audio>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <p class="empty">Nenhum áudio gerado ainda.</p>
+          {% endif %}
+        </section>
+      </main>
+
+      <footer class="foot">
+        <span>Copyright (c) 2026 Julio Cesar Alves Costa.</span>
+      </footer>
+    </div>
+  </body>
+</html>
